@@ -1,0 +1,14 @@
+/* haruspex: a one-screen landing with the open button, then flog's full-screen log viewer */
+.tv-landing { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0; min-height: 100vh; min-height: 100dvh; padding: 32px 20px; text-align: center; background: radial-gradient(760px 520px at 50% 46%, rgb(200 250 79 / 0.1), transparent 66%); }
+.tv-mark { width: 72px; height: 72px; margin-bottom: 26px; border-radius: 18px; box-shadow: 0 0 0 1px var(--hair), 0 24px 60px -24px rgb(200 250 79 / 0.45); }
+.tv-landing h1 { margin: 0 0 40px; font: 600 clamp(48px, 9vw, 88px)/0.95 var(--display); letter-spacing: -0.045em; }
+.tv-open { height: 56px; padding: 0 30px; font-size: 16px; }
+.tv-open svg { width: 18px; height: 18px; }
+.tv-note { margin-top: 18px; font: 400 12px var(--mono); color: var(--ink-2); }
+/* a phone has nothing to drop from */
+@media (hover: none) { .tv-drop-hint { display: none; } }
+.tv-install { position: absolute; top: 20px; right: 20px; }
+.tv-landing.over .tv-open { box-shadow: 0 0 0 6px rgb(200 250 79 / 0.18), 0 12px 34px -12px rgb(200 250 79 / 0.5); }
+.tv-view { position: fixed; }
+.tv-over { position: fixed; inset: 10px; z-index: 2000; display: grid; place-items: center; border-radius: 22px; border: 1.5px dashed var(--lime); background: rgb(5 6 5 / 0.72); pointer-events: none; animation: fade-in 0.12s ease both; }
+.tv-over span { font: 500 15px var(--font); color: var(--lime); }
