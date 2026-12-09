@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, For, on, Show, type Accessor, type Component } from 'solid-js';
+import { createEffect, createMemo, createSignal, For, lazy, on, Show, Suspense, type Accessor, type Component } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 import { Icon } from './Icon.tsx';
 import { estimateEnd, nearest, nextColor, pathOf, Timeline, TrackMap, usePlayback, withColors, type Playback, type Progress, type TrackPt, type ViewerEvent } from './ViewerParts.tsx';
@@ -31,6 +31,10 @@ export type Source = {
   /** the next (dir 1) or previous (-1) moment this log holds any data, strictly past t; null at its end */
   step: (t: number, dir: 1 | -1) => number | null;
 };
+
+// Cesium is big: it loads only the first time someone opens the 3D view
+const Globe = lazy(() => import('./Globe.tsx').then((m) => ({ default: m.Globe })));
+const HEIGHTS = [1, 3, 10];
 
 const READOUT_PAD = 140;
 const COMPACT_PAD = 22;
@@ -108,12 +112,38 @@ export function LogView(props: { sources: Source[]; events: ViewerEvent[]; laneK
   const primary = createMemo(() => sources().find((s) => s.track().length) ?? sources()[0]!);
   const sky = createMemo(() => sources().find((s) => s !== primary() && s.track().length)?.track() ?? props.sky);
   const others = () => sources().filter((s) => s !== primary());
+  const hasAlt = () => primary().track().some((p) => p.alt != null);
+  const [view, setView] = createSignal<'2d' | '3d'>(localStorage.getItem('haruspex.view') === '3d' ? '3d' : '2d');
+  const [height, setHeight] = createSignal(Number(localStorage.getItem('haruspex.height')) || 1);
+  createEffect(on(view, (v) => localStorage.setItem('haruspex.view', v), { defer: true }));
+  createEffect(on(height, (h) => localStorage.setItem('haruspex.height', String(h)), { defer: true }));
+  const globe = () => view() === '3d' && hasAlt();
 
   return (
     <div class="nv">
       <div class="nv-top">
         <div class="nv-map-box">
-          <TrackMap pts={primary().track()} t={t()} color={primary().color} dot={primary().dot} sky={sky()} padTop={READOUT_PAD + others().length * COMPACT_PAD} reading={!progress().done} />
+          <Show
+            when={globe()}
+            fallback={<TrackMap pts={primary().track()} t={t()} color={primary().color} dot={primary().dot} sky={sky()} padTop={READOUT_PAD + others().length * COMPACT_PAD} reading={!progress().done} />}
+          >
+            <Suspense fallback={<div class="nv-loading nv-map">Loading the globe…</div>}>
+              <Globe pts={primary().track()} t={t()} color={primary().color} dot={primary().dot} exaggerate={height()} />
+            </Suspense>
+          </Show>
+          <Show when={hasAlt()}>
+            <div class="nv-views" classList={{ globe: globe() }}>
+              <Show when={globe()}>
+                <button class="nv-chip" title="Height scale" aria-label={`Height scale ×${height()}`} onClick={() => setHeight(HEIGHTS[(HEIGHTS.indexOf(height()) + 1) % HEIGHTS.length]!)}>
+                  ×{height()}
+                </button>
+              </Show>
+              <div class="nv-seg" role="group" aria-label="Map view">
+                <button classList={{ on: !globe() }} aria-pressed={!globe()} onClick={() => setView('2d')}>2D</button>
+                <button classList={{ on: globe() }} aria-pressed={globe()} onClick={() => setView('3d')}>3D</button>
+              </div>
+            </div>
+          </Show>
           <div class="nv-readout">
             <Dynamic component={primary().Readout} t={t()} compact={false} />
             <For each={others()}>{(s) => <Dynamic component={s.Readout} t={t()} compact />}</For>

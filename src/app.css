@@ -12,3 +12,16 @@
 .tv-view { position: fixed; }
 .tv-over { position: fixed; inset: 10px; z-index: 2000; display: grid; place-items: center; border-radius: 22px; border: 1.5px dashed var(--lime); background: rgb(5 6 5 / 0.72); pointer-events: none; animation: fade-in 0.12s ease both; }
 .tv-over span { font: 500 15px var(--font); color: var(--lime); }
+
+/* map 2D/3D switch: beside Leaflet's zoom in 2D, in the zoom's corner in 3D (the globe has its own mouse controls) */
+.nv-views { position: absolute; top: 12px; right: 58px; z-index: 600; display: flex; gap: 6px; }
+.nv-views.globe { right: 12px; }
+.nv-seg { display: flex; padding: 3px; border-radius: 11px; border: 1px solid var(--hair); background: rgb(14 17 13 / 0.86); backdrop-filter: blur(10px); }
+.nv-seg button { height: 26px; padding: 0 10px; border-radius: 8px; font: 500 12px var(--mono); color: var(--ink-2); }
+.nv-seg button:hover { color: var(--ink); }
+.nv-seg button.on { background: rgb(255 255 255 / 0.1); color: var(--ink); }
+.nv-chip { min-width: 48px; height: 34px; padding: 0 11px; border-radius: 11px; border: 1px solid var(--hair); background: rgb(14 17 13 / 0.86); backdrop-filter: blur(10px); font: 500 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.nv-chip:hover { color: var(--ink); }
+.nv-globe .cesium-viewer, .nv-globe .cesium-widget, .nv-globe canvas { width: 100%; height: 100%; }
+.nv-globe .cesium-widget-credits { font: 400 10px var(--font) !important; opacity: 0.55; }
+.nv-globe .cesium-credit-logoContainer { display: none !important; }

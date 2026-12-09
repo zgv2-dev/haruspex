@@ -335,7 +335,7 @@ export const statusTexts = (log: Tlog): TlogMessage[] => {
 
 /** The FC's own position about once a second, and whether the GPS had a 3D fix at that moment. */
 export const fcTrack = (log: Tlog) => {
-  const out: { at: number; lat: number; lon: number; dim: boolean }[] = [];
+  const out: { at: number; lat: number; lon: number; alt: number; dim: boolean }[] = [];
   const pos = log.stream(log.vehicle, 1, 'GLOBAL_POSITION_INT');
   if (!pos) return out;
   const gps = log.stream(log.vehicle, 1, 'GPS_RAW_INT');
@@ -355,7 +355,7 @@ export const fcTrack = (log: Tlog) => {
     const lat = v.lat as number, lon = v.lon as number;
     if (!lat && !lon) continue;
     while (fi + 1 < fix.length && fix[fi + 1]![0] <= t) fi++;
-    out.push({ at: t, lat, lon, dim: !gps || fi < 0 || (fix[fi]![1] ?? 0) < 3 });
+    out.push({ at: t, lat, lon, alt: (v.relative_alt as number) ?? 0, dim: !gps || fi < 0 || (fix[fi]![1] ?? 0) < 3 });
   }
   return out;
 };

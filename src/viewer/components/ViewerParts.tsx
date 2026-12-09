@@ -806,7 +806,8 @@ export function Timeline(props: {
 // ---------------------------------------------------------------- track map
 
 /** dim: a stretch the source itself didn't trust (no GPS fix), drawn dashed */
-export type TrackPt = { at: number; lat: number; lon: number; sigma?: number | null; dim?: boolean };
+/** alt: metres above home, when the log has it (the 3D view lifts the track by it) */
+export type TrackPt = { at: number; lat: number; lon: number; alt?: number; sigma?: number | null; dim?: boolean };
 
 /** One track: all of it faint, flown-so-far bright, the cursor's dot (with its 1-sigma ring when the track has one).
  *  While the file is still being read the track grows, and a ring pulses where the reading has got to. */
