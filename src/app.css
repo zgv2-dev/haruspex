@@ -23,5 +23,5 @@
 .nv-chip { min-width: 48px; height: 34px; padding: 0 11px; border-radius: 11px; border: 1px solid var(--hair); background: rgb(14 17 13 / 0.86); backdrop-filter: blur(10px); font: 500 12px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .nv-chip:hover { color: var(--ink); }
 .nv-globe .cesium-viewer, .nv-globe .cesium-widget, .nv-globe canvas { width: 100%; height: 100%; }
-.nv-globe .cesium-widget-credits { font: 400 10px var(--font) !important; opacity: 0.55; }
+.nv-globe .cesium-widget-credits { left: 12px !important; bottom: 10px !important; font: 400 10px var(--font) !important; opacity: 0.55; }
 .nv-globe .cesium-credit-logoContainer { display: none !important; }

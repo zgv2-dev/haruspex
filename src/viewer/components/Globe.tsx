@@ -12,7 +12,7 @@ import {
   PolylineDashMaterialProperty,
   BoundingSphere,
   UrlTemplateImageryProvider,
-  Viewer,
+  CesiumWidget,
   type Entity,
 } from 'cesium';
 import { createEffect, on, onCleanup, onMount } from 'solid-js';
@@ -38,7 +38,7 @@ const cursorIndex = (pts: TrackPt[], t: number) => {
 
 export function Globe(props: { pts: TrackPt[]; t: number; color: string; dot: string; exaggerate: number }) {
   let el!: HTMLDivElement;
-  let viewer: Viewer | undefined;
+  let viewer: CesiumWidget | undefined;
   let entities: Entity[] = [];
   let fitted = false;
   // read by the callback properties every frame, so moving the cursor needs no entity rebuild
@@ -47,19 +47,10 @@ export function Globe(props: { pts: TrackPt[]; t: number; color: string; dot: st
   let at = 0;
 
   onMount(() => {
-    viewer = new Viewer(el, {
+    // CesiumWidget, not Viewer: Viewer's knockout UI evaluates strings as code, which a strict CSP (flog's) refuses
+    viewer = new CesiumWidget(el, {
       baseLayer: new ImageryLayer(new UrlTemplateImageryProvider({ url: BASE, maximumLevel: 16, credit: 'Esri, HERE, Garmin, © OpenStreetMap contributors' })),
       terrainProvider: new EllipsoidTerrainProvider(),
-      animation: false,
-      timeline: false,
-      baseLayerPicker: false,
-      geocoder: false,
-      homeButton: false,
-      sceneModePicker: false,
-      navigationHelpButton: false,
-      fullscreenButton: false,
-      infoBox: false,
-      selectionIndicator: false,
       requestRenderMode: true,
       maximumRenderTimeChange: Infinity,
     });
