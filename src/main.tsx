@@ -1,8 +1,10 @@
 import { createSignal, For, onCleanup, Show } from 'solid-js';
 import { render } from 'solid-js/web';
-import { Icon } from './viewer/components/Icon.tsx';
-import { TlogViewer } from './viewer/components/TlogViewer.tsx';
-import './viewer/styles.css';
+import { Icon } from '../lib/primitives/Icon.tsx';
+import { TlogViewer } from '../lib/viewer/components/TlogViewer.tsx';
+import '../lib/styles/base.css';
+import '../lib/styles/primitives.css';
+import '../lib/styles/viewer.css';
 import './app.css';
 
 /** An opened file: read straight from disk through an object URL, so it never leaves the browser. */

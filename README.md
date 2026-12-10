@@ -6,9 +6,9 @@ A tlog viewer that runs entirely in the browser: open or drop a `.tlog` file and
 bun install
 bun run dev      # http://localhost:5173
 bun run build    # static site in dist/
-bun run defs     # regenerate src/viewer/mavlink-defs.json from ArduPilot's MAVLink XML
+bun run defs     # regenerate lib/viewer/mavlink-defs.json from ArduPilot's MAVLink XML
 ```
 
 Vercel: framework preset Vite, build `bun run build` (or `npm run build`), output `dist`.
 
-`src/viewer/` is the log viewer from flog (map, value tree, lanes, playback), copied as is; `src/main.tsx` is the app around it.
+`lib/` is the UI library (tokens, primitives, the log viewer) that flog uses too: every push to `main` that touches it is synced into flog by `.github/workflows/sync-flog.yml` (see `lib/README.md`). `src/` is the haruspex app around it.

@@ -1,0 +1,76 @@
+# Every change to lib/ on main ends up in flog: copied into web/src/haruspex/, new peer dependencies added, flog
+# type-checked and built, then pushed to flog's v3 branch. A failing check stops the push and fails this run.
+# Needs the repository secret FLOG_SYNC_TOKEN: a fine-grained token with Contents read and write on zgv2-dev/flog.
+name: Sync lib into flog
+
+on:
+  push:
+    branches: [main]
+    paths: ['lib/**', '.github/workflows/sync-flog.yml']
+  workflow_dispatch:
+
+concurrency:
+  group: sync-flog
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: haruspex
+
+      - uses: actions/checkout@v4
+        with:
+          repository: zgv2-dev/flog
+          ref: v3
+          path: flog
+          token: ${{ secrets.FLOG_SYNC_TOKEN }}
+
+      - uses: oven-sh/setup-bun@v2
+
+      - name: Copy lib
+        run: rsync -a --delete --exclude package.json haruspex/lib/ flog/web/src/haruspex/
+
+      - name: Add new peer dependencies to flog's web package
+        working-directory: flog/web
+        run: |
+          missing=$(bun -e '
+            const peers = (await Bun.file("../../haruspex/lib/package.json").json()).peerDependencies ?? {};
+            const web = await Bun.file("package.json").json();
+            const have = { ...web.dependencies, ...web.devDependencies };
+            console.log(Object.entries(peers).filter(([n, v]) => have[n] !== v).map(([n, v]) => `${n}@${v}`).join(" "));
+          ')
+          if [ -n "$missing" ]; then bun add $missing; fi
+
+      - name: Anything to sync?
+        id: diff
+        working-directory: flog
+        run: |
+          git add -A
+          if git diff --cached --quiet; then echo "changed=false" >> "$GITHUB_OUTPUT"; else echo "changed=true" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Check and build flog
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: flog
+        run: |
+          bun install --frozen-lockfile || bun install
+          bunx tsc --noEmit -p web
+          cd web && bunx vite build
+
+      - name: Push to flog v3
+        if: steps.diff.outputs.changed == 'true'
+        working-directory: flog
+        env:
+          MSG: ${{ github.event.head_commit.message }}
+        run: |
+          git config user.name "haruspex sync"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "haruspex ${GITHUB_SHA::7}: ${MSG%%$'\n'*}" -m "Synced from https://github.com/${GITHUB_REPOSITORY}/commit/${GITHUB_SHA}"
+          for i in 1 2 3; do
+            git push origin HEAD:v3 && exit 0
+            git pull --rebase origin v3
+          done
+          exit 1

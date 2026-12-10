@@ -3,7 +3,7 @@
 // message a vehicle or GCS sent. Run: bun scripts/mavlink-defs.ts
 
 const BASE = 'https://raw.githubusercontent.com/ArduPilot/mavlink/master/message_definitions/v1.0/';
-const OUT = new URL('../src/viewer/mavlink-defs.json', import.meta.url);
+const OUT = new URL('../lib/viewer/mavlink-defs.json', import.meta.url);
 
 const SIZE: Record<string, number> = {
   int8_t: 1, uint8_t: 1, char: 1, uint8_t_mavlink_version: 1,

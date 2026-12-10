@@ -1,6 +1,7 @@
 import { createEffect, createMemo, createSignal, For, lazy, on, Show, Suspense, type Accessor, type Component } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
-import { Icon } from './Icon.tsx';
+import { Chip, Segmented } from '../../primitives/controls.tsx';
+import { Icon } from '../../primitives/Icon.tsx';
 import { estimateEnd, nearest, nextColor, pathOf, Timeline, TrackMap, usePlayback, withColors, type Playback, type Progress, type TrackPt, type ViewerEvent } from './ViewerParts.tsx';
 
 /** A timeline lane: a value of one source over the whole flight. `s` names a Nemesis slice; tlog lanes leave it out. */
@@ -35,6 +36,7 @@ export type Source = {
 // Cesium is big: it loads only the first time someone opens the 3D view
 const Globe = lazy(() => import('./Globe.tsx').then((m) => ({ default: m.Globe })));
 const HEIGHTS = [1, 3, 10];
+const VIEWS = [{ value: '2d', label: '2D' }, { value: '3d', label: '3D' }] as const;
 
 const READOUT_PAD = 140;
 const COMPACT_PAD = 22;
@@ -134,14 +136,11 @@ export function LogView(props: { sources: Source[]; events: ViewerEvent[]; laneK
           <Show when={hasAlt()}>
             <div class="nv-views" classList={{ globe: globe() }}>
               <Show when={globe()}>
-                <button class="nv-chip" title="Height scale" aria-label={`Height scale ×${height()}`} onClick={() => setHeight(HEIGHTS[(HEIGHTS.indexOf(height()) + 1) % HEIGHTS.length]!)}>
+                <Chip title="Height scale" aria-label={`Height scale ×${height()}`} onClick={() => setHeight(HEIGHTS[(HEIGHTS.indexOf(height()) + 1) % HEIGHTS.length]!)}>
                   ×{height()}
-                </button>
+                </Chip>
               </Show>
-              <div class="nv-seg" role="group" aria-label="Map view">
-                <button classList={{ on: !globe() }} aria-pressed={!globe()} onClick={() => setView('2d')}>2D</button>
-                <button classList={{ on: globe() }} aria-pressed={globe()} onClick={() => setView('3d')}>3D</button>
-              </div>
+              <Segmented label="Map view" options={VIEWS} value={globe() ? '3d' : '2d'} onChange={setView} />
             </div>
           </Show>
           <div class="nv-readout">

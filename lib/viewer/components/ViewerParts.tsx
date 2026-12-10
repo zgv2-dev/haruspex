@@ -3,7 +3,7 @@ import 'leaflet/dist/leaflet.css';
 import { batch, createEffect, createMemo, createRoot, createSignal, For, Index, on, onCleanup, onMount, Show, type Accessor } from 'solid-js';
 import { formatMgrs } from '../mgrs.ts';
 import { num, type Obj } from '../nemesis.ts';
-import { Icon } from './Icon.tsx';
+import { Icon } from '../../primitives/Icon.tsx';
 
 // What the Nemesis and tlog viewers share: the playback clock, the value tree, the lanes and the track map.
 

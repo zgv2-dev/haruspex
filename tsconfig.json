@@ -15,5 +15,5 @@
     "types": ["vite/client", "node", "bun"],
     "lib": ["ESNext", "DOM", "DOM.Iterable"]
   },
-  "include": ["src", "scripts", "vite.config.ts"]
+  "include": ["src", "lib", "scripts", "vite.config.ts"]
 }
